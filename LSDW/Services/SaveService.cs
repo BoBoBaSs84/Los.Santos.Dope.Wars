@@ -86,8 +86,8 @@ internal sealed class SaveService
     {
       if (!File.Exists(SavePath))
       {
-        Save();
         _stats.LoadSuccessful = true;
+        Save();
         return;
       }
 
@@ -99,8 +99,8 @@ internal sealed class SaveService
       {
         _notifications.Ticker("~y~Save format changed:~w~ the old " + SaveFile.FileName + " was discarded. Starting fresh.");
 
-        Save();
         _stats.LoadSuccessful = true;
+        Save();
         return;
       }
 
@@ -147,6 +147,13 @@ internal sealed class SaveService
 
   private void Save()
   {
+    // A save that failed to load still holds the player's progress; writing this session's
+    // empty state over it would destroy that for good. Leave it alone until it loads.
+    if (!_stats.LoadSuccessful)
+    {
+      return;
+    }
+
     SaveFile file = new()
     {
       Stats = new StatsSection
