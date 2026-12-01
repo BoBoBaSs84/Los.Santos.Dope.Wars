@@ -1,0 +1,88 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Release tags carry a build revision as a fourth number (for example `v1.2.0.974-beta`); this changelog lists releases by `MAJOR.MINOR.PATCH`.
+
+## [Unreleased]
+
+### Fixed
+
+- A save that fails to load is no longer overwritten by the next autosave ([#353](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/353)).
+
+### Changed
+
+- Issue templates migrated to GitHub issue forms.
+- Releases are cut by pushing a version tag (for example `v1.2.1.100-beta`); the tag sets the assembly version and the release notes come from the matching `CHANGELOG.md` section.
+- Dependency updates: .NET SDK 10.0.404, MSTest.Sdk 4.5.3, BB84.SourceGenerators 2.9.1118.
+
+## [1.2.0-beta] - 2026-11-06
+
+Complete reimplementation of the mod ([#338](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/pull/338)).
+
+### Added
+
+- 50 fixed street dealer spots across Los Santos and Blaine County, optionally hidden until discovered.
+- Armed, armoured dealers that turn hostile when attacked, scatter at a wanted level and stay dead for a configurable cooldown.
+- Six drugs with a market that is re-dealt every 24 in-game hours (configurable); each dealer's price and buying appetite follow from his share of the supply.
+- A 15% dealer cut on both sides of every trade.
+- Special offers: a dealer dumping a drug cheap or paying over the odds, announced by an anonymous tip.
+- Buy/sell menu that opens when the player walks up to a dealer, with a good-deal indicator against the price paid.
+- A bag that grows with the player's level, and confiscation of the carried stash on death or arrest.
+- Police setups: a chance that a completed trade calls in a 2-star wanted level.
+- XP from profitable sales only, 100 levels and perk unlocks every tenth level.
+- Van stealing (level 10): parked vans carrying a hidden stash, delivered to the nearest safe house.
+- Taco Bomb drug front (level 20): sell from the taco van to customers at a markup.
+- Autosave to `scripts\LSDW.sav` and a commented, range-checked `scripts\LSDW.ini`.
+
+### Changed
+
+- Solution migrated from `.sln` to `.slnx`.
+- Build moved to .NET SDK 10 with central package management.
+- Many dependency updates (LemonUI.SHVDN3, MSTest, FluentAssertions, coverlet, GitHub Actions).
+
+## [1.1.0-beta] - 2022-09-03
+
+Covers releases `v1.1.8276.32070-beta` (2022-08-29) and `v1.1.8281.27092-beta` (2022-09-03).
+
+### Added
+
+- Warehouses for each character.
+- Drug lords.
+- Drug van mission.
+- More flexible logging.
+
+### Changed
+
+- ScriptHookVDotNet3 updated from 3.4.0 to 3.5.1.
+
+### Fixed
+
+- Drug dealers acting like dead puppets.
+- Drug money being added instead of set.
+
+## [1.1.0-alpha] - 2022-07-13
+
+### Added
+
+- Buy and sell menu.
+- Extended configuration.
+
+## [1.0.0-alpha] - 2022-06-30
+
+Covers releases `v1.0.x.x-alpha` (2022-06-29) and `v1.0.8216.30337-alpha` (2022-06-30). First release.
+
+### Added
+
+- Reward system.
+
+### Fixed
+
+- Menu fixes.
+
+[Unreleased]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.2.0.974-beta...HEAD
+[1.2.0-beta]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.1.8281.27092-beta...v1.2.0.974-beta
+[1.1.0-beta]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.1.8229.34264-alpha...v1.1.8281.27092-beta
+[1.1.0-alpha]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.0.8216.30337-alpha...v1.1.8229.34264-alpha
+[1.0.0-alpha]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/releases/tag/v1.0.8216.30337-alpha

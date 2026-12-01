@@ -9,7 +9,6 @@
 		<VersionPrefix>$(VersionMajor).$(VersionMinor).$(VersionPatch).$(VersionRevision)</VersionPrefix>    
 		<VersionSuffix Condition="$(Configuration.Equals('Debug'))">Development</VersionSuffix>
     <VersionSuffix Condition="$(Configuration.Equals('Release'))">$(VersionStatus)</VersionSuffix>
-		<FileVersion>$(VersionMajor).$(VersionMinor).$(VersionPatch)</FileVersion>
     <SourceRevisionId>$([System.DateTime]::UtcNow.ToString("yyyyMMddHHmmss"))</SourceRevisionId>
 	</PropertyGroup>
 
