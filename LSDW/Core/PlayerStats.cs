@@ -24,7 +24,7 @@ internal sealed class PlayerStats
   /// <summary>
   /// False when the save file could not be read. The stats panel and the XP bar
   /// stay hidden in that case rather than showing a player figures that are not
-  /// theirs.
+  /// theirs, and nothing is saved, so the unreadable file is never overwritten.
   /// </summary>
   public bool LoadSuccessful { get; set; }
 
