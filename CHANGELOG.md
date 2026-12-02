@@ -10,6 +10,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 ### Fixed
 
 - A save that fails to load is no longer overwritten by the next autosave ([#353](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/353)).
+- Saving writes to a temporary file and swaps it in, so a crash mid-save no longer corrupts `LSDW.sav`; a locked or read-only save shows a ticker message instead of aborting the script ([#354](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/354)).
 
 ### Changed
 

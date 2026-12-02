@@ -172,7 +172,37 @@ internal sealed class SaveService
       Dealers = SaveDealers()
     };
 
-    File.WriteAllText(SavePath, SaveFile.Write(file));
+    // Runs inside key and tick handlers via the event bus: an exception escaping here would
+    // make SHVDN abort the whole script, so a locked or read-only file becomes a ticker.
+    try
+    {
+      WriteAtomic(SavePath, SaveFile.Write(file));
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      _notifications.Ticker("Error while saving savedata: " + ex.Message);
+    }
+  }
+
+  /// <summary>
+  /// Writes <paramref name="content"/> to <paramref name="path"/> so the old file stays intact
+  /// until the new one is complete: a crash mid-write leaves only a stray <c>.tmp</c> behind.
+  /// </summary>
+  /// <param name="path">The file to write.</param>
+  /// <param name="content">The full new content.</param>
+  internal static void WriteAtomic(string path, string content)
+  {
+    string tempPath = path + ".tmp";
+    File.WriteAllText(tempPath, content);
+
+    if (File.Exists(path))
+    {
+      File.Replace(tempPath, path, null);
+    }
+    else
+    {
+      File.Move(tempPath, path);
+    }
   }
 
   /// <summary>
