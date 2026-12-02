@@ -1,10 +1,13 @@
 name: Continuous Delivery
 
+# Pushing a tag such as v1.2.1.100-beta builds and tests the mod and creates the GitHub Release,
+# with the matching CHANGELOG.md section as release notes.
 on:
-  workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: release
@@ -14,54 +17,42 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   SOLUTION: Los.Santos.Dope.Wars.slnx
-  PROJECT: LSDW/LSDW.csproj
   CONFIGURATION: Release
 
 jobs:
   release:
     name: Build, Test & Release
     runs-on: windows-latest
-    permissions:
-      contents: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
-      - name: Resolve version
-        id: version
+      - name: Version and notes from tag
         shell: pwsh
         run: |
-          $json = dotnet msbuild ${{ env.PROJECT }} -p:Configuration=${{ env.CONFIGURATION }} `
-            -getProperty:VersionPrefix -getProperty:VersionSuffix -getProperty:VersionRevision -getProperty:TargetPath |
-            Out-String | ConvertFrom-Json
-          $props = $json.Properties
-          $tag = "v$($props.VersionPrefix)"
-          if ($props.VersionSuffix) { $tag += "-$($props.VersionSuffix.ToLowerInvariant())" }
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          "VERSION=$version" >> $env:GITHUB_ENV
 
-          git rev-parse -q --verify "refs/tags/$tag" | Out-Null
-          if ($LASTEXITCODE -eq 0) { throw "Tag $tag already exists." }
-          $global:LASTEXITCODE = 0
-
-          $prerelease = if ($props.VersionSuffix) { 'true' } else { 'false' }
-          "revision=$($props.VersionRevision)" >> $env:GITHUB_OUTPUT
-          "tag=$tag" >> $env:GITHUB_OUTPUT
-          "prerelease=$prerelease" >> $env:GITHUB_OUTPUT
-          "target=$($props.TargetPath)" >> $env:GITHUB_OUTPUT
-          Write-Host "Releasing $tag (prerelease: $prerelease)"
+          # changelog headings omit the build revision: v1.2.0.974-beta is [1.2.0-beta]
+          $heading = $version -replace '^(\d+\.\d+\.\d+)\.\d+', '$1'
+          $text = Get-Content CHANGELOG.md -Raw
+          $pattern = "(?ms)^## \[$([regex]::Escape($heading))\][^\n]*\n(.*?)(?=^## \[|^\[[^\]]+\]:|\z)"
+          $match = [regex]::Match($text, $pattern)
+          if (-not $match.Success -or -not $match.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no section for [$heading]." }
+          $match.Groups[1].Value.Trim() | Set-Content release-notes.md
 
       - name: Restore dependencies
         run: dotnet restore ${{ env.SOLUTION }}
 
       - name: Build solution
-        run: dotnet build ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-restore -p:VersionRevision=${{ steps.version.outputs.revision }}
+        shell: pwsh
+        run: dotnet build ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-restore -p:Version=$env:VERSION
 
       - name: Run tests
         run: dotnet test ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-build --report-trx --results-directory ./test-results
@@ -77,13 +68,9 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
-          TARGET: ${{ steps.version.outputs.target }}
         run: |
-          $previous = git describe --tags --abbrev=0 2>$null
-          $global:LASTEXITCODE = 0
-          $releaseArgs = @($env:TAG, $env:TARGET, '--title', $env:TAG, '--target', $env:GITHUB_SHA, '--generate-notes')
-          if ($previous) { $releaseArgs += @('--notes-start-tag', $previous) }
-          if ($env:PRERELEASE -eq 'true') { $releaseArgs += '--prerelease' }
-          gh release create @releaseArgs
+          $dll = 'LSDW/bin/${{ env.CONFIGURATION }}/Los.Santos.Dope.Wars.dll'
+          if (-not (Test-Path $dll)) { throw "$dll is missing." }
+          $pre = if ($env:VERSION -like '*-*') { '--prerelease' } else { $null }
+          gh release create '${{ github.ref_name }}' $dll `
+            --title '${{ github.ref_name }}' --notes-file release-notes.md --verify-tag $pre
