@@ -158,12 +158,14 @@ public class DrugDeal : Script
   }
 
   /// <summary>
-  /// Whether the player was arrested within the last 10 ticks. <c>-1</c> is the
+  /// Whether the player was arrested within the last second. The native counts
+  /// milliseconds, so the window spans many ticks; the event repeats on each of them and
+  /// <see cref="DealerPolice"/>'s empty-bag guard confiscates only once. <c>-1</c> is the
   /// native's "never arrested this session" and is excluded, so a fresh save does not
   /// read as a bust.
   /// </summary>
   private static bool WasJustArrested()
-    => Function.Call<int>(Hash.GET_TIME_SINCE_LAST_ARREST) is < 10 and not -1;
+    => Function.Call<int>(Hash.GET_TIME_SINCE_LAST_ARREST) is < 1000 and not -1;
 
   /// <summary>
   /// Opens the dealer's menus when the player walks up to one, and closes them

@@ -13,6 +13,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 - Saving writes to a temporary file and swaps it in, so a crash mid-save no longer corrupts `LSDW.sav`; a locked or read-only save shows a ticker message instead of aborting the script ([#354](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/354)).
 - A taco session no longer aborts the script when two customers finish in the same tick on the last drug ([#355](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/355)).
 - Drugs found in a delivered stash van are now in the save file right away ([#356](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/356)).
+- Getting arrested now reliably confiscates the carried drugs when `[Police] LoseDrugsWhenBusted` is on ([#357](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/357)).
 
 ### Changed
 
