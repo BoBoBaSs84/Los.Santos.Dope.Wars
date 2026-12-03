@@ -308,14 +308,13 @@ internal sealed class DealerTrading
   /// <remarks>
   /// This is deliberately not a mirror of <see cref="ConfirmPurchase"/> and must not be
   /// tidied into one. It has no money gate, it moves the dealer's stock the other way,
-  /// it publishes its three events in a different order — and it does <b>not</b> treat
-  /// <c>Amount == 0</c> as a cancel, so confirming a zero sell completes a zero trade
-  /// instead of backing out. That last one has been the behaviour since before the
-  /// refactor; decide it is a bug before "fixing" it.
+  /// it publishes its three events in a different order. Like the purchase, confirming
+  /// <c>Amount == 0</c> backs out: a zero trade would still roll the police bust and write
+  /// a save for a sale that moved nothing (#361).
   /// </remarks>
   private void ConfirmSale()
   {
-    if (!_sell.Window.OkBool)
+    if (!_sell.Window.OkBool || _sell.Window.Amount == 0)
     {
       CancelTransaction(_sell);
       return;

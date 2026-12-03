@@ -223,8 +223,7 @@ public sealed class DealerTradingTests
   [TestMethod]
   public void ConfirmPurchase_AtZeroAmount_CancelsInstead()
   {
-    // Buying nothing backs out. Selling nothing does not — see the sale test below; the two
-    // are deliberately not mirrors.
+    // Buying nothing backs out. Selling nothing does too — see the sale test below.
     Harness harness = NewHarness();
     OpenWindow(harness.Buy, amount: 0, value: 900, normalValue: 850);
 
@@ -290,20 +289,24 @@ public sealed class DealerTradingTests
   }
 
   [TestMethod]
-  public void ConfirmSale_AtZeroAmount_CompletesAZeroTrade()
+  public void ConfirmSale_AtZeroAmount_CancelsInstead()
   {
-    // Not a mirror of the purchase, and documented as such on ConfirmSale: confirming a zero
-    // sell goes through rather than backing out. Behaviour from before the refactors that
-    // produced these tests — decide it is a bug before "fixing" it.
+    // A zero sale used to go through, rolling the police bust and writing a save for a
+    // trade that moved nothing (#361).
     Harness harness = NewHarness();
     OpenWindow(harness.Sell, amount: 0, value: 900, normalValue: 700);
-    bool sold = false;
-    harness.Events.Subscribe<DrugsSoldEvent>(_ => sold = true);
+    List<string> published = [];
+    harness.Events.Subscribe<DealerTradeEvent>(_ => published.Add(nameof(DealerTradeEvent)));
+    harness.Events.Subscribe<DrugsSoldEvent>(_ => published.Add(nameof(DrugsSoldEvent)));
+    harness.Events.Subscribe<SaveRequestedEvent>(_ => published.Add(nameof(SaveRequestedEvent)));
 
     Confirm(harness.Trading);
 
-    Assert.IsTrue(sold);
+    Assert.IsEmpty(published);
     Assert.AreEqual(20, harness.Dealer.Book.Amount[Cocaine]);
+    Assert.IsFalse(harness.Sell.WindowVisible);
+    Assert.IsTrue(harness.Sell.MenuVisible);
+    Assert.Contains("CANCEL", harness.Audio.Sounds);
   }
 
   [TestMethod]
