@@ -222,19 +222,27 @@ internal sealed class VanStealing
 
   private void UpdateVanMarkers(Ped character)
   {
-    // Indexed rather than foreach on purpose: the body writes back into _vanStates,
+    // Loop over a copy of the keys: the body writes into and removes from _vanStates,
     // which would invalidate an enumerator.
-    for (int i = 0; i < _vanStates.Count; i++)
+    foreach (int handle in _vanStates.Keys.ToList())
     {
-      if (_vanStates.ElementAt(i).Value == 0)
-      {
-        continue;
-      }
-
       // v3 keeps Vehicle's handle constructor internal. Entity.FromHandle returns
       // null once the car is gone; v2's `new Vehicle(handle)` returned an object
       // whose every check here came back false, so skipping it is the same thing.
-      if (Entity.FromHandle(_vanStates.ElementAt(i).Key) is not Vehicle van)
+      if (Entity.FromHandle(handle) is not Vehicle van)
+      {
+        // Forget the car, or the list grows forever and GTA can hand the recycled
+        // handle to an unrelated vehicle. The van being stolen stays until the run
+        // ends, because OnTick and UpdateHeist index _vanStates by its handle.
+        if (handle != _currentVan?.Handle)
+        {
+          _vanStates.Remove(handle);
+        }
+
+        continue;
+      }
+
+      if (_vanStates[handle] == 0)
       {
         continue;
       }
