@@ -253,7 +253,8 @@ internal sealed class VanStealing
         _safePlace = GetClosestSafePoint(character.Position);
 
         if (_vanStates[van.Handle] != 2)
-          ScriptHelper.WantedLevel = RandomHelper.Random.Next(0, 4);
+          // Raise only: a random roll must never wipe an existing higher wanted level.
+          ScriptHelper.WantedLevel = System.Math.Max(ScriptHelper.WantedLevel, RandomHelper.Random.Next(0, 4));
 
         _vanStates[van.Handle] = 2;
         _playerInCar = true;
