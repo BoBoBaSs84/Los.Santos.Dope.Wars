@@ -56,12 +56,13 @@ public class DrugDeal : Script
     _notifications = new NotificationService(new NotificationProvider(), new ScreenProvider());
     _audio = new AudioProvider();
     _money = new PlayerMoney();
+    IFileProvider files = new FileProvider();
 
     // STILL LOAD-BEARING. Settings first: TradePanes.CreateLive below builds the TradeSides,
     // whose DrugMenus and TransactionWindows capture the configured nav keys into readonly
     // fields at construction. Loading the file afterwards gives the panes the default binds
     // and no error — the player rebinds a key and nothing happens.
-    SettingsService.Load(_notifications);
+    SettingsService.Load(_notifications, files);
 
     _events = new EventService();
     _stash = new PlayerStash();
@@ -85,13 +86,13 @@ public class DrugDeal : Script
     KeyDown += OnKeyDown;
     Aborted += OnAborted;
 
-    // Last, because it takes the dealer world: that argument is what replaced the pair of
-    // Func<> hooks this constructor used to wire by hand, and with them the ordering rule
-    // that wiring them after Load silently dropped every persisted cooldown, every
-    // discovered dealer and the whole saved market. Subscribing this late is safe because
+    // Last, because it takes the dealer world's dealers and market: those arguments are
+    // what replaced the pair of Func<> hooks this constructor used to wire by hand, and
+    // with them the ordering rule that wiring them after Load silently dropped every
+    // persisted cooldown, every discovered dealer and the whole saved market. Subscribing this late is safe because
     // construction publishes nothing — ApplyLoadedState below is the first publisher, and
     // every subscriber is registered by then.
-    _save = new SaveService(_events, _notifications, _world, _taco.Property, _stats, _progression, _stash);
+    _save = new SaveService(_events, _notifications, files, _world.Dealers, _world.Market, _taco.Property, _stats, _progression, _stash);
 
     _save.Load();
 

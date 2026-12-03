@@ -1,3 +1,4 @@
+using LSDW.Abstractions;
 using LSDW.Persistence;
 
 namespace LSDW.Services;
@@ -61,25 +62,26 @@ internal static class SettingsService
   /// is none.
   /// </summary>
   /// <remarks>
-  /// Takes the notification service rather than reaching for one, which is what keeps this
-  /// type static without holding any seam of its own: the two failure paths below are the
-  /// only things here that touch the game.
+  /// Takes the notification service and the file system rather than reaching for them, which is
+  /// what keeps this type static without holding any seam of its own: the two failure paths below
+  /// are the only things here that touch the game.
   /// </remarks>
   /// <param name="notifications">Where an unreadable or throwing file is reported.</param>
-  public static void Load(INotificationService notifications)
+  /// <param name="files">The file system the settings file is read from and written to.</param>
+  public static void Load(INotificationService notifications, IFileProvider files)
   {
     try
     {
       SettingsFile settings;
 
-      if (!File.Exists(SettingsPath))
+      if (!files.Exists(SettingsPath))
       {
         // No file yet: drop one out so the player has something to edit, and run this
         // session on those same defaults.
         settings = new SettingsFile();
-        File.WriteAllText(SettingsPath, SettingsFile.Write(settings));
+        files.WriteAllText(SettingsPath, SettingsFile.Write(settings));
       }
-      else if (!SettingsFile.TryRead(File.ReadAllText(SettingsPath), out SettingsFile? parsed) || parsed is null)
+      else if (!SettingsFile.TryRead(files.ReadAllText(SettingsPath), out SettingsFile? parsed) || parsed is null)
       {
         // TryRead, not Read: a hand-edited settings file must not take the mod down. Fall
         // back to the defaults and map them, so the live values match what is on disk.

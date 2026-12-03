@@ -24,6 +24,8 @@
   <ItemGroup Label="Testing">
     <!-- Nearly every type here is internal, including the ones worth testing. -->
     <InternalsVisibleTo Include="LSDW.Tests" />
+    <!-- Moq's runtime proxies implement the internal Abstractions interfaces. -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
 </Project>
