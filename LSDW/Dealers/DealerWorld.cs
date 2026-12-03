@@ -73,11 +73,17 @@ internal sealed class DealerWorld
     bool hot = SettingsService.Dealers.FleeWantedLevel > 0
       && ScriptHelper.WantedLevel >= SettingsService.Dealers.FleeWantedLevel;
 
+    GameClockDate today = GameClock.Today;
+
+    // A cooldown ending later than a fresh one would can only mean the clock went backwards
+    // (an earlier story save was loaded, LSDW.sav was not); it is dropped, not waited out.
+    GameClockDate latestEnd = today + GameClockDuration.FromDays(SettingsService.Dealers.CooldownDays);
+
     foreach (DrugDealer dealer in _dealers)
     {
       // Checked regardless of range, unlike everything else in this loop: the blip is
       // map-wide, so a lapsing cooldown has to restore it wherever the player is.
-      if (dealer.CooldownUntil is GameClockDate until && GameClock.Today >= until)
+      if (dealer.CooldownUntil is GameClockDate until && (today >= until || until > latestEnd))
       {
         dealer.CooldownUntil = null;
         dealer.RefreshBlip();

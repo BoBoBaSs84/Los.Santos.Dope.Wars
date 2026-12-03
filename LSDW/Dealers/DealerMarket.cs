@@ -87,10 +87,14 @@ internal sealed class DealerMarket
     // Scheduled from *now*, so sleeping through eight hours of a one-hour interval collapses
     // into one distribution rather than firing a backlog of eight.
     GameClockDateTime now = GameClock.Now;
+    int intervalHours = SettingsService.Economy.RestockIntervalHours;
 
-    if (NextDistribution is not GameClockDateTime dueAt || now >= dueAt)
+    // A due time more than one interval ahead can only mean the clock went backwards (an
+    // earlier story save was loaded, LSDW.sav was not); waiting for it would freeze the market.
+    if (NextDistribution is not GameClockDateTime dueAt || now >= dueAt
+      || dueAt > now + GameClockDuration.FromHours(intervalHours))
     {
-      NextDistribution = NextBoundary(now, SettingsService.Economy.RestockIntervalHours);
+      NextDistribution = NextBoundary(now, intervalHours);
       DistributeSupply();
     }
   }

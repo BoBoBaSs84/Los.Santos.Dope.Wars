@@ -18,6 +18,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 - Stealing a stash van can raise the wanted level but no longer lowers it ([#359](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/359)).
 - The cost basis is now the amount-weighted average of what the carried drugs cost, so a cheap top-up buy no longer earns XP on a sale that lost money ([#360](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/360)).
 - Confirming a sale of 0 units now backs out of the window like a 0-unit purchase, instead of rolling a police bust and writing a save ([#361](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/361)).
+- Loading an earlier story save no longer freezes market restocks and dealer cooldowns until the in-game clock catches up ([#362](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/362)).
 
 ### Changed
 
