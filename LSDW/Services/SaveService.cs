@@ -1,3 +1,4 @@
+using LSDW.Abstractions;
 using LSDW.Activities;
 using LSDW.Core;
 using LSDW.Dealers;
@@ -19,15 +20,24 @@ namespace LSDW.Services;
 /// It takes every subsystem it persists as a constructor argument, which is why it has more
 /// of them than anything else in the mod — it is the one type that touches all of them. It is
 /// also the last thing <see cref="Core.DrugDeal"/> builds, because it needs the
-/// <see cref="DealerWorld"/>: that ordering is what replaced the pair of mutable
-/// <c>Func&lt;&gt;</c> hooks this class used to expose for the dealers and the market. There
-/// was never a cycle to break — <see cref="DealerWorld"/> asks for a save by publishing
+/// <see cref="DealerWorld"/>'s dealers and market: that ordering is what replaced the pair of
+/// mutable <c>Func&lt;&gt;</c> hooks this class used to expose for them. There was never a
+/// cycle to break — <see cref="DealerWorld"/> asks for a save by publishing
 /// <see cref="SaveRequestedEvent"/> and does not name this class — so nothing had to be
 /// deferred; the hooks only existed because a static could not be constructed late.
+/// <para>
+/// It takes the dealers and the market rather than the <see cref="DealerWorld"/> itself, and
+/// reaches the disk through <see cref="IFileProvider"/> at a path it is given, so a test can
+/// build it: the world's constructor makes blips, which only exist in-game.
+/// </para>
 /// </remarks>
 internal sealed class SaveService
 {
-  private static readonly string SavePath = Path.Combine(AppContext.BaseDirectory, SaveFile.FileName);
+  /// <summary>Every read and write of the save file goes through here.</summary>
+  private readonly IFileProvider _files;
+
+  /// <summary>The save file, <see cref="SaveFile.FileName"/> in the directory given at construction.</summary>
+  private readonly string _savePath;
 
   /// <summary>
   /// The bound a persisted distribution hour has to fall inside. A file claiming hour 30 is
@@ -38,8 +48,11 @@ internal sealed class SaveService
   /// <summary>Where every read failure below is reported to the player.</summary>
   private readonly INotificationService _notifications;
 
-  /// <summary>The dealers and the market, both persisted in full.</summary>
-  private readonly DealerWorld _world;
+  /// <summary>The dealers, persisted in full.</summary>
+  private readonly IReadOnlyList<DrugDealer> _dealers;
+
+  /// <summary>The market, persisted in full.</summary>
+  private readonly DealerMarket _market;
 
   /// <summary>The taco property, whose <see cref="TacoProperty.Owned"/> flag is persisted.</summary>
   private readonly TacoProperty _property;
@@ -63,15 +76,24 @@ internal sealed class SaveService
   /// </summary>
   /// <param name="events">The event bus to subscribe on.</param>
   /// <param name="notifications">Where a refused or unreadable save is reported.</param>
-  /// <param name="world">The dealers and the market to read and restore.</param>
+  /// <param name="files">The file system the save is read from and written to.</param>
+  /// <param name="dealers">The dealers to read and restore, from <see cref="DealerWorld.Dealers"/>.</param>
+  /// <param name="market">The market to read and restore, from <see cref="DealerWorld.Market"/>.</param>
   /// <param name="property">The taco property to read and restore the owned flag on.</param>
   /// <param name="stats">The lifetime figures to read, restore and flag the load on.</param>
   /// <param name="progression">The XP to read and restore.</param>
   /// <param name="stash">The carried drugs and shown tips to read and restore.</param>
-  public SaveService(EventService events, INotificationService notifications, DealerWorld world, TacoProperty property, PlayerStats stats, Progression progression, PlayerStash stash)
+  /// <param name="directory">
+  /// The directory holding the save file; <see langword="null"/> means next to the assembly,
+  /// which is the game's <c>scripts</c> folder.
+  /// </param>
+  public SaveService(EventService events, INotificationService notifications, IFileProvider files, IReadOnlyList<DrugDealer> dealers, DealerMarket market, TacoProperty property, PlayerStats stats, Progression progression, PlayerStash stash, string? directory = null)
   {
     _notifications = notifications;
-    _world = world;
+    _files = files;
+    _savePath = Path.Combine(directory ?? AppContext.BaseDirectory, SaveFile.FileName);
+    _dealers = dealers;
+    _market = market;
     _property = property;
     _stats = stats;
     _progression = progression;
@@ -84,14 +106,14 @@ internal sealed class SaveService
   {
     try
     {
-      if (!File.Exists(SavePath))
+      if (!_files.Exists(_savePath))
       {
         _stats.LoadSuccessful = true;
         Save();
         return;
       }
 
-      string content = File.ReadAllText(SavePath);
+      string content = _files.ReadAllText(_savePath);
 
       // Named the same as the INI save it replaced, so an old file would otherwise be
       // reported as unreadable. Say what actually happened and start clean.
@@ -176,7 +198,7 @@ internal sealed class SaveService
     // make SHVDN abort the whole script, so a locked or read-only file becomes a ticker.
     try
     {
-      WriteAtomic(SavePath, SaveFile.Write(file));
+      WriteAtomic(_files, _savePath, SaveFile.Write(file));
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     {
@@ -188,20 +210,23 @@ internal sealed class SaveService
   /// Writes <paramref name="content"/> to <paramref name="path"/> so the old file stays intact
   /// until the new one is complete: a crash mid-write leaves only a stray <c>.tmp</c> behind.
   /// </summary>
+  /// <param name="files">The file system to write through.</param>
   /// <param name="path">The file to write.</param>
   /// <param name="content">The full new content.</param>
-  internal static void WriteAtomic(string path, string content)
+  internal static void WriteAtomic(IFileProvider files, string path, string content)
   {
     string tempPath = path + ".tmp";
-    File.WriteAllText(tempPath, content);
+    files.WriteAllText(tempPath, content);
 
-    if (File.Exists(path))
+    if (files.Exists(path))
     {
-      File.Replace(tempPath, path, null);
+      // No backup file. net48's File.Replace is not nullable-annotated, so the generated
+      // interface declares the parameter non-nullable even though null is documented.
+      files.Replace(tempPath, path, null!);
     }
     else
     {
-      File.Move(tempPath, path);
+      files.Move(tempPath, path);
     }
   }
 
@@ -218,7 +243,7 @@ internal sealed class SaveService
   {
     List<DealerEntry> entries = [];
 
-    foreach (DrugDealer dealer in _world.Dealers)
+    foreach (DrugDealer dealer in _dealers)
     {
       DealerEntry entry = new()
       {
@@ -253,7 +278,7 @@ internal sealed class SaveService
   {
     foreach (DealerEntry entry in entries)
     {
-      foreach (DrugDealer dealer in _world.Dealers)
+      foreach (DrugDealer dealer in _dealers)
       {
         if (dealer.Id != entry.Id)
         {
@@ -300,7 +325,7 @@ internal sealed class SaveService
   private MarketSection SaveMarket()
   {
     MarketSection section = new();
-    DealerMarket market = _world.Market;
+    DealerMarket market = _market;
 
     // Absent when no market has been dealt yet, which cannot normally happen — Load runs
     // before the first tick, so the very first save of a new game writes no schedule and the
@@ -330,7 +355,7 @@ internal sealed class SaveService
   /// </summary>
   private void LoadMarket(MarketSection section)
   {
-    DealerMarket market = _world.Market;
+    DealerMarket market = _market;
 
     foreach (SupplyEntry entry in section.Supply)
     {

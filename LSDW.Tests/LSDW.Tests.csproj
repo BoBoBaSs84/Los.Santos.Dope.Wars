@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\LSDW\LSDW.csproj" />
+    <PackageReference Include="Moq" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="ScriptHookVDotNet3">
