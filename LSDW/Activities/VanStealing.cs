@@ -157,7 +157,6 @@ internal sealed class VanStealing
     {
       _notifications.Subtitle("");
       _destinationBlip?.Delete();
-      _events.Publish(new SaveRequestedEvent());
 
       if (_currentVan != null)
       {
@@ -166,6 +165,8 @@ internal sealed class VanStealing
       }
 
       GiveRandomDrugs();
+      // Save after the loot lands, or the file misses it.
+      _events.Publish(new SaveRequestedEvent());
       _currentVan = null;
       _playerInCar = false;
     }
