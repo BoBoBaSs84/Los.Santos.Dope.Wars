@@ -54,6 +54,11 @@ internal sealed class TacoSales
       .Where(playerDrug => playerDrug.Value > 0)
       .Select(playerDrug => playerDrug.Key)];
 
+    // Several customers can finish in one tick, and UpdateMission checks the bag only
+    // once before serving them, so the last unit may already be gone (#355).
+    if (carried.Count == 0)
+      return;
+
     string drug = carried[RandomHelper.Random.Next(carried.Count)];
     _stash.Remove(drug, 1);
 
