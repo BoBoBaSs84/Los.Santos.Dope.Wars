@@ -72,12 +72,27 @@ internal sealed class PlayerStash
     => _carriedAmounts[drug] += amount;
 
   /// <summary>
-  /// Adds drugs the player bought, recording what they paid as the new cost basis.
+  /// Adds drugs the player bought, folding what they paid into the cost basis as an
+  /// average weighted by amount.
   /// </summary>
+  /// <remarks>
+  /// Averaged rather than overwritten so one cheap unit cannot reset the basis of a whole
+  /// carried pile and earn XP on a sale that lost money overall (#360). When nothing is
+  /// carried, the old basis has zero weight and the new price becomes the basis.
+  /// </remarks>
   public void AddPurchased(string drug, int amount, int pricePaid)
   {
-    _carriedAmounts[drug] += amount;
-    _paidPrices[drug] = pricePaid;
+    int oldAmount = _carriedAmounts[drug];
+    int newAmount = oldAmount + amount;
+
+    if (newAmount > 0)
+    {
+      // long: price x amount can outgrow int with a large bag, and overflow is checked.
+      long totalCost = ((long)_paidPrices[drug] * oldAmount) + ((long)pricePaid * amount);
+      _paidPrices[drug] = (int)Math.Round((double)totalCost / newAmount, MidpointRounding.AwayFromZero);
+    }
+
+    _carriedAmounts[drug] = newAmount;
   }
 
   /// <summary>

@@ -16,6 +16,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 - Getting arrested now reliably confiscates the carried drugs when `[Police] LoseDrugsWhenBusted` is on ([#357](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/357)).
 - Van stealing forgets cars that are gone, so tracking no longer slows down over a long session and a recycled handle can no longer mark an unrelated vehicle as a stash van ([#358](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/358)).
 - Stealing a stash van can raise the wanted level but no longer lowers it ([#359](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/359)).
+- The cost basis is now the amount-weighted average of what the carried drugs cost, so a cheap top-up buy no longer earns XP on a sale that lost money ([#360](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/360)).
 
 ### Changed
 
