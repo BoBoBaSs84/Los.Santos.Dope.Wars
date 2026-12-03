@@ -156,17 +156,17 @@ internal sealed class TacoMinigame
 
     if (key == SettingsService.Binds.TacoSession && _vanKeeper.IsPlayerAboard(character) && MinigameUnlocked)
     {
-      if (!OnMission && _stash.Drugs.Values.Sum() != 0)
-      {
-        StartMinigame();
-      }
-      else if (OnMission)
+      if (OnMission)
       {
         StopMinigame();
       }
-      else if (!OnMission && _stash.Drugs.Values.Sum() == 0)
+      else if (_stash.Bag == 0)
       {
         _notifications.Ticker("You don't have any drugs to sell.");
+      }
+      else
+      {
+        StartMinigame();
       }
     }
     else if (key == SettingsService.Binds.BuyProperty && MinigameUnlocked)
@@ -177,9 +177,9 @@ internal sealed class TacoMinigame
 
   private void UpdateMission(Ped character)
   {
-    if (!OnMission || !_vanKeeper.IsPlayerAboard(character) || _stash.Drugs.Values.Sum() == 0)
+    if (!OnMission || !_vanKeeper.IsPlayerAboard(character) || _stash.Bag == 0)
     {
-      if (_stash.Drugs.Values.Sum() == 0)
+      if (_stash.Bag == 0)
       {
         _notifications.Ticker("You ran out of drugs!\n You made ~g~$" + _sales.Profit + "~w~ in profit.");
         StopMinigame(showResult: false);
@@ -190,7 +190,7 @@ internal sealed class TacoMinigame
     // The trunk is the shop counter: open when stopped, shut when moving.
     _vanKeeper.UpdateCounter();
 
-    _hud.Draw(_customers.TacosSold, _stash.Drugs.Values.Sum(), _sales.Profit);
+    _hud.Draw(_customers.TacosSold, _stash.Bag,_sales.Profit);
     _customers.TrackNearbyCustomers(character);
     _customers.ServeCustomers(character, () => _sales.SellRandomDrug());
   }
