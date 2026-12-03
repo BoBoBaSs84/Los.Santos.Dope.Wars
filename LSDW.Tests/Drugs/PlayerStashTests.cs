@@ -79,16 +79,39 @@ public sealed class PlayerStashTests
   }
 
   [TestMethod]
-  public void AddPurchased_Twice_KeepsTheLatestPriceAsTheBasis()
+  public void AddPurchased_Twice_AveragesTheBasisByAmount()
   {
-    // No averaging: the last price paid is the basis, which is the behaviour the sell-side
-    // profit figure is written against.
     PlayerStash stash = new();
 
     stash.AddPurchased(Cocaine, 5, 920);
     stash.AddPurchased(Cocaine, 5, 700);
 
     Assert.AreEqual(10, stash.Drugs[Cocaine]);
+    Assert.AreEqual(810, stash.BoughtPrice[Cocaine]);
+  }
+
+  [TestMethod]
+  public void AddPurchased_OneCheapUnitOnALargePile_BarelyMovesTheBasis()
+  {
+    // The #360 repro: 50 at 1300 then 1 at 500 must not make a 1000 sale look profitable.
+    PlayerStash stash = new();
+
+    stash.AddPurchased(Cocaine, 50, 1300);
+    stash.AddPurchased(Cocaine, 1, 500);
+
+    Assert.AreEqual(1284, stash.BoughtPrice[Cocaine]);
+  }
+
+  [TestMethod]
+  public void AddPurchased_WithNothingCarried_TakesThePricePaid()
+  {
+    // Sold out after an earlier buy: the stale basis has no units behind it, so it carries no weight.
+    PlayerStash stash = new();
+
+    stash.AddPurchased(Cocaine, 5, 920);
+    stash.Remove(Cocaine, 5);
+    stash.AddPurchased(Cocaine, 3, 700);
+
     Assert.AreEqual(700, stash.BoughtPrice[Cocaine]);
   }
 
