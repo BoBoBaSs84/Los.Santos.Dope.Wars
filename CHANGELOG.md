@@ -23,6 +23,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 - Leaving the taco van now ends the session, shows the takings and stops local gangs treating the player as an enemy ([#366](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/366)).
 - `[Economy] TacoPropertyPrice`, `TacoMaxMarkupPercent` and `XpMultiplierPercent` and `[Dealers] CooldownDays` are now range-checked on load, so a negative price no longer pays the player and a huge XP multiplier no longer aborts the script on a sale ([#367](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/367)).
 - A ped or vehicle model that fails to stream in no longer hangs the whole script; the dealer or taco van spawn is skipped and retried on a later tick ([#368](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/368)).
+- The taco van now always respawns when the player returns to the property after driving away ([#369](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/369)).
 
 ### Changed
 
