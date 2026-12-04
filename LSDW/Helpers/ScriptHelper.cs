@@ -47,9 +47,14 @@ internal static class ScriptHelper
     => new Model(vehicleHash).RequestModel();
 
   /// <summary>
-  /// Requests the specified model and waits for it to load if it is a CD image.
+  /// Requests the specified model and waits for it to load.
   /// This method will block until the model is loaded or the timeout is reached.
   /// </summary>
+  /// <remarks>
+  /// The wait is bounded on purpose: a model that never streams in (streaming memory
+  /// exhausted by other mods, for example) must not hang the whole script. Callers check
+  /// <c>IsLoaded</c> and retry on a later tick.
+  /// </remarks>
   /// <param name="model">The model to request and load.</param>
   /// <param name="timeout">The maximum time to wait for the model to load, in milliseconds.</param>
   /// <returns>
@@ -58,11 +63,6 @@ internal static class ScriptHelper
   private static Model RequestModel(this Model model, int timeout = 250)
   {
     _ = model.Request(timeout);
-    if (model.IsInCdImage && model.IsValid)
-    {
-      while (model.IsLoaded.Equals(false))
-        Script.Wait(50);
-    }
     return model;
   }
 }
