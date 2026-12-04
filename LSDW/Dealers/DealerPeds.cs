@@ -25,6 +25,14 @@ internal static class DealerPeds
   {
     PedHash pedHash = DealerRoster.Models[RandomHelper.Random.Next(DealerRoster.Models.Count)];
     Model model = ScriptHelper.GetPedModel(pedHash);
+
+    // Not streamed in yet: Ped.Create would return null. MainPed stays null, so
+    // DealerWorld tries again on a later tick.
+    if (!model.IsLoaded)
+    {
+      return;
+    }
+
     dealer.MainPed = Ped.Create(model, dealer.Position, dealer.Heading);
     dealer.MainPed.MarkAsNoLongerNeeded();
     dealer.MainPed.Task.StandStill(-1);

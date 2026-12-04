@@ -57,6 +57,14 @@ internal sealed class TacoVanKeeper
   public void Spawn()
   {
     Model model = ScriptHelper.GetVehicleModel(VehicleHash.Taco);
+
+    // Not streamed in yet: Vehicle.Create would return null. Van stays as it was, so
+    // UpdateForPlayer tries again on a later tick.
+    if (!model.IsLoaded)
+    {
+      return;
+    }
+
     Van = Vehicle.Create(model, ParkingLocation, ParkingHeading);
     Van.Mods.InstallModKit();
     Van.Mods[VehicleModType.Horns].Index = 27;
