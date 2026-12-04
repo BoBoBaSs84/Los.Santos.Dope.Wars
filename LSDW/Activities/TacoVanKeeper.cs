@@ -49,7 +49,7 @@ internal sealed class TacoVanKeeper
   /// Whether the player is sitting in the taco van.
   /// </summary>
   public bool IsPlayerAboard(Ped character)
-    => character.IsInVehicle(Van);
+    => Van != null && character.IsInVehicle(Van);
 
   /// <summary>
   /// Puts a van at the parking spot.
@@ -79,7 +79,8 @@ internal sealed class TacoVanKeeper
   {
     if (character.IsInRange(ParkingLocation, 50f))
     {
-      if (Van == null || Van.IsDead)
+      // Exists() too: a van the game cleaned up (it is not persistent) need not read as dead.
+      if (Van == null || !Van.Exists() || Van.IsDead)
       {
         Spawn();
       }
@@ -87,6 +88,7 @@ internal sealed class TacoVanKeeper
     else if (Van != null && !character.IsInRange(Van.Position, 200f))
     {
       Van.Delete();
+      Van = null;
     }
 
     // Fire the hint once on entering a vehicle, not every tick while sitting in it.
