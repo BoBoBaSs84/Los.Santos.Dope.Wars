@@ -339,6 +339,19 @@ public sealed class DealerTradingTests
   }
 
   [TestMethod]
+  public void OpenPurchaseWindow_WithLittleCash_CapsAmountAtWhatIsAffordable()
+  {
+    // The cursor opens on Cocaine, so confirm opens its BUY window. 2,500 buys two at ~1,000.
+    Harness harness = NewHarness(money: 2_500);
+
+    Confirm(harness.Trading);
+
+    Assert.IsTrue(harness.Buy.WindowVisible);
+    Assert.AreEqual(2_500 / harness.Buy.Window.Value, harness.Buy.Window.MaxAmount);
+    Assert.IsLessThan(20, harness.Buy.Window.MaxAmount);
+  }
+
+  [TestMethod]
   public void MenuKeys_ThatMoveTheCursor_Click()
   {
     Harness harness = NewHarness();

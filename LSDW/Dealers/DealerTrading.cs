@@ -349,16 +349,19 @@ internal sealed class DealerTrading
     string drug = _buy.Menu.CurrentItem;
     int stock = _buy.Menu.DrugDictionary[drug].Amount;
     int space = _stash.BagSize - _stash.Bag;
+    int price = _buy.Menu.DrugDictionary[drug].Price;
+    // ConfirmPurchase still checks the cash: it can change while the window is open.
+    int affordable = price > 0 ? _money.Money / price : stock;
 
     // Assignment order is load-bearing: these are computed setters that read each other.
     // SellingDrugs decides the sign the money text formats with, Value and NormalValue
     // feed it, and Amount's setter reads both back to build the summary line.
     _buy.Window.SellingDrugs = false;
     _buy.Window.DrugName = drug;
-    _buy.Window.Value = _buy.Menu.DrugDictionary[drug].Price;
+    _buy.Window.Value = price;
     _buy.Window.NormalValue = PlayerStash.MarketValue[drug];
     _buy.Window.OkBool = true;
-    _buy.Window.MaxAmount = (space > stock) ? stock : space;
+    _buy.Window.MaxAmount = Math.Min(Math.Min(space, stock), affordable);
     _buy.Window.Amount = 0;
     _buy.WindowVisible = true;
   }
