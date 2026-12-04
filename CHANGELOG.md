@@ -25,6 +25,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 - A ped or vehicle model that fails to stream in no longer hangs the whole script; the dealer or taco van spawn is skipped and retried on a later tick ([#368](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/368)).
 - The taco van now always respawns when the player returns to the property after driving away ([#369](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/369)).
 - The taco van and property hints now name the configured `[Keys] TacoSession` / `BuyProperty` key instead of the default ([#370](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/370)).
+- The BUY amount selector now stops at what the player can afford, instead of letting them dial in more and refusing at confirm ([#371](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/371)).
 
 ### Changed
 
