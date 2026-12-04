@@ -33,6 +33,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 - `SaveService` and `SettingsService` read and write through the generated `IFileProvider`, and `SaveService` takes the dealers, the market and the save directory as constructor arguments, so the guard that keeps an unreadable save from being overwritten is now covered by a test (using Moq) ([#363](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/363)).
 - `TacoMinigame` reads the carried total from `PlayerStash.Bag` instead of re-summing the stash in five places ([#364](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/364)).
 - Releases are cut by pushing a version tag (for example `v1.2.1.100-beta`); the tag sets the assembly version and the release notes come from the matching `CHANGELOG.md` section.
+- The trade tests stub the renderer with `Mock.Of<ITradeRenderer>()`; the hand-written `FakeTradeRenderer`, whose draw counters no test read, is gone.
 - Dependency updates: .NET SDK 10.0.404, MSTest.Sdk 4.5.3, BB84.SourceGenerators 2.9.1118.
 
 ## [1.2.0-beta] - 2026-11-06

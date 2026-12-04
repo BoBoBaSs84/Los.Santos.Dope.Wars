@@ -8,6 +8,8 @@ using LSDW.UserInterface;
 
 using GTA.Math;
 
+using Moq;
+
 namespace LSDW.Tests.Dealers;
 
 /// <summary>
@@ -54,7 +56,7 @@ public sealed class DealerTradingTests
 
     TradeSide buy = new("BUY", sellingDrugs: false, 705, new PointF(390, 300), 180f, stash);
     TradeSide sell = new("SELL", sellingDrugs: true, 0, new PointF(730, 300), 0f, stash);
-    TradePanes panes = new(buy, sell, new FakeTradeRenderer());
+    TradePanes panes = new(buy, sell, Mock.Of<ITradeRenderer>());
 
     DealerTrading trading = new(events, notifications, audio, wallet, progression, stash, panes);
 
