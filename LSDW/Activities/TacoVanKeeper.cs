@@ -97,7 +97,7 @@ internal sealed class TacoVanKeeper
       _lastInVehicle = true;
       if (character.CurrentVehicle == Van)
       {
-        _notifications.Ticker("Press ~b~2~w~ to start the Taco minigame.", isImportant: false);
+        _notifications.Ticker("Press ~b~" + new KeysConverter().ConvertToInvariantString(SettingsService.Binds.TacoSession) + "~w~ to start the Taco minigame.", isImportant: false);
       }
     }
     else if (!character.IsInVehicle())
