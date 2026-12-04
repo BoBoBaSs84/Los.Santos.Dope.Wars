@@ -177,13 +177,22 @@ internal sealed class TacoMinigame
 
   private void UpdateMission(Ped character)
   {
-    if (!OnMission || !_vanKeeper.IsPlayerAboard(character) || _stash.Bag == 0)
+    if (!OnMission)
     {
-      if (_stash.Bag == 0)
-      {
-        _notifications.Ticker("You ran out of drugs!\n You made ~g~$" + _sales.Profit + "~w~ in profit.");
-        StopMinigame(showResult: false);
-      }
+      return;
+    }
+
+    // Leaving the van ends the session; otherwise IsEnemy stays set and gangs keep attacking.
+    if (!_vanKeeper.IsPlayerAboard(character))
+    {
+      StopMinigame();
+      return;
+    }
+
+    if (_stash.Bag == 0)
+    {
+      _notifications.Ticker("You ran out of drugs!\n You made ~g~$" + _sales.Profit + "~w~ in profit.");
+      StopMinigame(showResult: false);
       return;
     }
 
