@@ -79,7 +79,7 @@ internal sealed class VanStealing
       if (RandomHelper.Random.Next(10) > 5 && space > 0)
       {
         // Up to 14 grams, or whatever still fits, whichever is smaller.
-        int amount = (space < 14) ? RandomHelper.Random.Next(1, space) : RandomHelper.Random.Next(1, 15);
+        int amount = (space < 14) ? RandomHelper.Random.Next(1, space + 1) : RandomHelper.Random.Next(1, 15);
         if (amount > 0)
         {
           _stash.Add(drug, amount);
