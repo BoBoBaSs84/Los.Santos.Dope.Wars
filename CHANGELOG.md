@@ -7,6 +7,8 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
 ### Fixed
 
 - A save that fails to load is no longer overwritten by the next autosave ([#353](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/353)).
@@ -29,6 +31,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 
 ### Changed
 
+- First stable release: Release builds no longer carry the `Beta` version suffix.
 - Issue templates migrated to GitHub issue forms.
 - `SaveService` and `SettingsService` read and write through the generated `IFileProvider`, and `SaveService` takes the dealers, the market and the save directory as constructor arguments, so the guard that keeps an unreadable save from being overwritten is now covered by a test (using Moq) ([#363](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/363)).
 - `TacoMinigame` reads the carried total from `PlayerStash.Bag` instead of re-summing the stash in five places ([#364](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/364)).
@@ -100,7 +103,8 @@ Covers releases `v1.0.x.x-alpha` (2022-06-29) and `v1.0.8216.30337-alpha` (2022-
 
 - Menu fixes.
 
-[Unreleased]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.2.0.974-beta...HEAD
+[Unreleased]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.2.0.877...HEAD
+[1.2.0]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.2.0.974-beta...v1.2.0.877
 [1.2.0-beta]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.1.8281.27092-beta...v1.2.0.974-beta
 [1.1.0-beta]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.1.8229.34264-alpha...v1.1.8281.27092-beta
 [1.1.0-alpha]: https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/compare/v1.0.8216.30337-alpha...v1.1.8229.34264-alpha
