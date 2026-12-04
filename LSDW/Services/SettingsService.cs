@@ -36,6 +36,18 @@ internal static class SettingsService
   /// <summary>The fattest market — five times the baseline.</summary>
   private const int MaxMarketSupplyPercent = 500;
 
+  /// <summary>The steepest taco-van markup — five times market price on top.</summary>
+  private const int MaxTacoMarkupPercent = 500;
+
+  /// <summary>
+  /// The largest XP multiplier — tenfold. Bounded because the XP gain is a checked
+  /// <c>int</c> cast, and an overflow there aborts the script mid-sale.
+  /// </summary>
+  private const int MaxXpMultiplierPercent = 1000;
+
+  /// <summary>The longest dealer cooldown — one in-game year.</summary>
+  private const int MaxCooldownDays = 365;
+
   /// <summary>
   /// The defaults every static below is seeded from. Declared first because static field
   /// initializers run top-to-bottom and they map it.
@@ -119,15 +131,16 @@ internal static class SettingsService
 
   /// <summary>
   /// Maps the <c>[Economy]</c> section. <b>Three of these divide by 100 and one does not</b>
-  /// — see <see cref="EconomySettings"/>. <c>TacoPropertyPrice</c> is deliberately
-  /// unclamped: there is no wrong price for a building.
+  /// — see <see cref="EconomySettings"/>. <c>TacoPropertyPrice</c> is only floored at
+  /// <c>0</c>: a negative price would pay the player for the building.
   /// </summary>
   internal static EconomySettings MapEconomy(EconomySection section)
   {
     // The three scaled keys become fractions; the chance stays the whole number it is compared
     // against. Names follow the target property, not the on-disk key.
-    double tacoMaxMarkup = section.TacoMaxMarkupPercent / 100.0;
-    double xpMultiplier = section.XpMultiplierPercent / 100.0;
+    int tacoPropertyPrice = Math.Max(0, section.TacoPropertyPrice);
+    double tacoMaxMarkup = Clamp(section.TacoMaxMarkupPercent, 0, MaxTacoMarkupPercent) / 100.0;
+    double xpMultiplier = Clamp(section.XpMultiplierPercent, 0, MaxXpMultiplierPercent) / 100.0;
     int specialOfferChance = Clamp(section.SpecialOfferChancePercent, 0, 100);
     int restockIntervalHours = Clamp(section.RestockIntervalHours, MinIntervalHours, MaxIntervalHours);
 
@@ -136,7 +149,7 @@ internal static class SettingsService
     double marketSupply = Clamp(section.MarketSupplyPercent, MinMarketSupplyPercent, MaxMarketSupplyPercent) / 100.0;
 
     return new(
-      section.TacoPropertyPrice, tacoMaxMarkup, xpMultiplier, specialOfferChance,
+      tacoPropertyPrice, tacoMaxMarkup, xpMultiplier, specialOfferChance,
       restockIntervalHours, marketSupply);
   }
 
@@ -148,7 +161,7 @@ internal static class SettingsService
     int armorAmount = Clamp(section.ArmorAmount, 0, 200);
     int deathMoneyMin = Clamp(section.DeathMoneyMin, 0, MaxPedMoney);
     int deathMoneyMax = Math.Max(deathMoneyMin, Clamp(section.DeathMoneyMax, 0, MaxPedMoney));
-    int cooldownDays = Math.Max(0, section.CooldownDays);
+    int cooldownDays = Clamp(section.CooldownDays, 0, MaxCooldownDays);
     int fleeWantedLevel = Clamp(section.FleeWantedLevel, 0, 5);
 
     return new(
@@ -201,9 +214,9 @@ internal static class SettingsService
   /// a whole number 0..100 because it meets a <c>Random.Next(0, 100)</c> roll. A dropped
   /// <c>Percent</c> suffix does not imply scaling — check the type, not the name.
   /// </remarks>
-  /// <param name="TacoPropertyPrice">What the Taco Bomb front costs. Unclamped.</param>
-  /// <param name="TacoMaxMarkup">The taco-van markup ceiling as a fraction (0.5 = a 0–50% range).</param>
-  /// <param name="XpMultiplier">The XP multiplier as a factor (1.0 = unscaled).</param>
+  /// <param name="TacoPropertyPrice">What the Taco Bomb front costs, at least 0.</param>
+  /// <param name="TacoMaxMarkup">The taco-van markup ceiling as a fraction (0.5 = a 0–50% range), 0..5.</param>
+  /// <param name="XpMultiplier">The XP multiplier as a factor (1.0 = unscaled), 0..10.</param>
   /// <param name="SpecialOfferChance">A whole number 0..100, deliberately unscaled.</param>
   /// <param name="RestockIntervalHours">In-game hours between market cycles, 1..168.</param>
   /// <param name="MarketSupply">The supply multiplier as a factor (1.0 = the built-in baseline).</param>
