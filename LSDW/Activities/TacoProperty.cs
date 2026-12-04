@@ -86,7 +86,7 @@ internal sealed class TacoProperty
 
     if (character.IsInRange(Location, 2f))
     {
-      _notifications.Subtitle("Press ~b~E~w~ to purchase this property for ~g~$" + SettingsService.Economy.TacoPropertyPrice);
+      _notifications.Subtitle("Press ~b~" + new KeysConverter().ConvertToInvariantString(SettingsService.Binds.BuyProperty) + "~w~ to purchase this property for ~g~$" + SettingsService.Economy.TacoPropertyPrice);
     }
 
     return true;
