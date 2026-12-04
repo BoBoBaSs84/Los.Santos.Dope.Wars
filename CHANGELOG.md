@@ -20,6 +20,7 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 - Confirming a sale of 0 units now backs out of the window like a 0-unit purchase, instead of rolling a police bust and writing a save ([#361](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/361)).
 - Loading an earlier story save no longer freezes market restocks and dealer cooldowns until the in-game clock catches up ([#362](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/362)).
 - Stash van loot can now fill the last free bag slot ([#365](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/365)).
+- Leaving the taco van now ends the session, shows the takings and stops local gangs treating the player as an enemy ([#366](https://github.com/BoBoBaSs84/Los.Santos.Dope.Wars/issues/366)).
 
 ### Changed
 
