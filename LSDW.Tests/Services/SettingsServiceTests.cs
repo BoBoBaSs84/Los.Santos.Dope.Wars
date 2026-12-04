@@ -98,27 +98,30 @@ public sealed class SettingsServiceTests
   }
 
   [TestMethod]
-  public void MapEconomy_LeavesThePropertyPriceAlone()
+  [DataRow(-1_000_000, 0, DisplayName = "Negative would pay the player")]
+  [DataRow(0, 0, DisplayName = "Free")]
+  [DataRow(50_000_000, 50_000_000, DisplayName = "No upper bound")]
+  public void MapEconomy_FloorsThePropertyPriceAtZero(int written, int expected)
   {
-    // Documented as unclamped: there is no wrong price for a building, including a free one.
-    Assert.AreEqual(0, SettingsService.MapEconomy(new EconomySection { TacoPropertyPrice = 0 }).TacoPropertyPrice);
-    Assert.AreEqual(50_000_000, SettingsService.MapEconomy(new EconomySection { TacoPropertyPrice = 50_000_000 }).TacoPropertyPrice);
+    Assert.AreEqual(expected, SettingsService.MapEconomy(new EconomySection { TacoPropertyPrice = written }).TacoPropertyPrice);
   }
 
   [TestMethod]
-  public void MapEconomy_LeavesTheTwoScaledMultipliersUnclamped()
+  [DataRow(-300, 0.0, DisplayName = "Negative would take money per sale")]
+  [DataRow(500, 5.0, DisplayName = "The ceiling")]
+  [DataRow(5_000, 5.0, DisplayName = "Above it")]
+  public void MapEconomy_ClampsTheTacoMarkupBeforeScalingIt(int written, double expected)
   {
-    // The asymmetry runs deeper than the divide: these two are scaled but not bounded, so a
-    // player who wants tenfold XP gets it. Recorded because it is easy to read the clamps above
-    // as applying to the whole section.
-    SettingsService.EconomySettings economy = SettingsService.MapEconomy(new EconomySection
-    {
-      TacoMaxMarkupPercent = 5_000,
-      XpMultiplierPercent = 1_000
-    });
+    Assert.AreEqual(expected, SettingsService.MapEconomy(new EconomySection { TacoMaxMarkupPercent = written }).TacoMaxMarkup, Tolerance);
+  }
 
-    Assert.AreEqual(50.0, economy.TacoMaxMarkup, Tolerance);
-    Assert.AreEqual(10.0, economy.XpMultiplier, Tolerance);
+  [TestMethod]
+  [DataRow(-100, 0.0, DisplayName = "Negative")]
+  [DataRow(1_000, 10.0, DisplayName = "The ceiling")]
+  [DataRow(100_000_000, 10.0, DisplayName = "Would overflow the XP cast")]
+  public void MapEconomy_ClampsTheXpMultiplierBeforeScalingIt(int written, double expected)
+  {
+    Assert.AreEqual(expected, SettingsService.MapEconomy(new EconomySection { XpMultiplierPercent = written }).XpMultiplier, Tolerance);
   }
 
   [TestMethod]
@@ -179,8 +182,9 @@ public sealed class SettingsServiceTests
   [DataRow(-3, 0, DisplayName = "Negative becomes an immediate return")]
   [DataRow(0, 0, DisplayName = "He returns on the next tick")]
   [DataRow(3, 3, DisplayName = "The default")]
-  [DataRow(3_650, 3_650, DisplayName = "No upper bound — a decade is allowed")]
-  public void MapDealers_FloorsTheCooldownAtZeroDays(int written, int expected)
+  [DataRow(365, 365, DisplayName = "The ceiling, one year")]
+  [DataRow(3_650, 365, DisplayName = "Above it")]
+  public void MapDealers_ClampsTheCooldownToAYear(int written, int expected)
   {
     Assert.AreEqual(expected, SettingsService.MapDealers(new DealersSection { CooldownDays = written }).CooldownDays);
   }

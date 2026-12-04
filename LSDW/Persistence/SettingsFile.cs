@@ -64,21 +64,21 @@ internal sealed class KeysSection
 internal sealed class EconomySection
 {
   /// <summary>
-  /// What the Taco Bomb drug front costs to buy.
+  /// What the Taco Bomb drug front costs to buy. Floored at 0 on load.
   /// </summary>
   [GenerateIniFileValue]
   public int TacoPropertyPrice { get; set; } = 200000;
 
   /// <summary>
   /// The upper bound, as a percentage, on the random markup a taco-van sale adds over
-  /// market price. Read into memory as a fraction (50 → 0.5).
+  /// market price. Clamped to 0..500 on load and read into memory as a fraction (50 → 0.5).
   /// </summary>
   [GenerateIniFileValue]
   public int TacoMaxMarkupPercent { get; set; } = 50;
 
   /// <summary>
-  /// Scales XP gained from a sale, as a percentage. 100 = ×1.0; 200 = double XP. Read
-  /// into memory as a fraction.
+  /// Scales XP gained from a sale, as a percentage. 100 = ×1.0; 200 = double XP. Clamped
+  /// to 0..1000 on load and read into memory as a fraction.
   /// </summary>
   [GenerateIniFileValue]
   public int XpMultiplierPercent { get; set; } = 100;
@@ -169,7 +169,7 @@ internal sealed class DealersSection
   public bool HasCooldown { get; set; } = true;
 
   /// <summary>
-  /// How many in-game days a killed dealer stays gone. Clamped to at least 0 on load;
+  /// How many in-game days a killed dealer stays gone. Clamped to 0..365 on load;
   /// 0 means he returns on the next tick.
   /// </summary>
   [GenerateIniFileValue]
