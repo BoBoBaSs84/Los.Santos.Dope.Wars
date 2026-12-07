@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>True</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="BB84.SourceGenerators" Version="2.9.1118" />
+    <PackageVersion Include="BB84.SourceGenerators" Version="2.10.1203" />
     <PackageVersion Include="Moq" Version="4.21.0" />
   </ItemGroup>
 </Project>
