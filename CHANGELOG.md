@@ -7,6 +7,10 @@ Release tags carry a build revision as a fourth number (for example `v1.2.0.974-
 
 ## [Unreleased]
 
+### Changed
+
+- Development builds now carry a date-stamped patch number (`yy` plus the day of the year, for example `1.2.26356.742`), so two local builds of different days no longer report the same version. Release builds are unaffected: the CD workflow passes `-p:Version` from the pushed tag.
+
 ## [1.2.0] - 2026-12-04
 
 ### Fixed
